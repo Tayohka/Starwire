@@ -682,6 +682,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 getPacerTraceDirectory());
         if (renderer != null) {
             LimeLog.info("Using Vulkan renderer");
+            renderer.setColorGrading(PreferenceConfiguration.colorPercentToFactor(prefs.colorContrast),
+                    PreferenceConfiguration.colorPercentToFactor(prefs.colorSaturation),
+                    PreferenceConfiguration.colorPercentToFactor(prefs.colorGamma));
             if (currentHdrMetadata != null) {
                 renderer.setHdrMode(true, currentHdrMetadata);
             }
@@ -1651,6 +1654,26 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         prefs.sharpening = clamped;
         if (vulkanRenderer != null) {
             vulkanRenderer.setSharpenStrength(PreferenceConfiguration.sharpeningToStrength(clamped));
+        }
+    }
+
+    /**
+     * Changes the colour grading live, in percent: contrast 50 to 150,
+     * saturation 0 to 200, gamma 50 to 200, all 100 neutral. The next presented
+     * frame uses it. Only the Vulkan renderer grades, so this does nothing on the
+     * Direct renderer. Also remembers the values, so a later stream starts with them.
+     */
+    public void setColorGrading(int contrastPercent, int saturationPercent, int gammaPercent) {
+        int contrast = Math.max(50, Math.min(150, contrastPercent));
+        int saturation = Math.max(0, Math.min(200, saturationPercent));
+        int gamma = Math.max(50, Math.min(200, gammaPercent));
+        prefs.colorContrast = contrast;
+        prefs.colorSaturation = saturation;
+        prefs.colorGamma = gamma;
+        if (vulkanRenderer != null) {
+            vulkanRenderer.setColorGrading(PreferenceConfiguration.colorPercentToFactor(contrast),
+                    PreferenceConfiguration.colorPercentToFactor(saturation),
+                    PreferenceConfiguration.colorPercentToFactor(gamma));
         }
     }
 

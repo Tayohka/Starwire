@@ -8,6 +8,7 @@ layout(push_constant) uniform PushConstants {
     vec4 params;   // x = dither amplitude, y = frame counter, z = output mode, w = content peak nits
     vec4 params2;  // x = SDR reference white nits, y = quarter turns clockwise to pre-rotate by
     vec4 params3;  // x = sharpening strength 0 to 1, y = one source texel in U, z = one source texel in V
+    vec4 params4;  // x = contrast, y = saturation, z = gamma, all 1.0 is neutral; w unused
     vec4 ycbcr;    // Planar video: x = Kr, y = Kb, z = chroma midpoint, w = chroma U offset
 } pc;
 
@@ -79,10 +80,33 @@ vec3 rcasSharpen(vec3 b, vec3 d, vec3 e, vec3 f, vec3 h, float sharpness) {
     return (b * w + d * w + f * w + h * w + e) / (1.0 + 4.0 * w);
 }
 
+// Colour grading from the Color sliders, in Settings and the in-stream menu.
+// Contrast pivots on middle grey, saturation mixes towards luma, and gamma
+// lifts or drops the mid-tones: above 1.0 it opens up crushed shadows without
+// moving black or white. Applied after tone mapping, so SDR and tone-mapped
+// HDR grade the same. All three at 1.0 leave the picture untouched.
+vec3 gradeColor(vec3 color) {
+    float contrast = pc.params4.x;
+    float saturation = pc.params4.y;
+    float gamma = pc.params4.z;
+    if (contrast != 1.0) {
+        color = (color - 0.5) * contrast + 0.5;
+    }
+    if (saturation != 1.0) {
+        float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+        color = mix(vec3(luma), color, saturation);
+    }
+    if (gamma != 1.0) {
+        color = pow(max(color, 0.0), vec3(1.0 / gamma));
+    }
+    return color;
+}
+
 vec4 outputColor(vec3 color) {
     if (pc.params.z == OUTPUT_PQ_TO_SDR) {
         color = pqToSdr(color);
     }
+    color = gradeColor(color);
 
     float amplitude = pc.params.x;
     if (amplitude > 0.0) {

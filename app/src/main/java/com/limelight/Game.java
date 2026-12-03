@@ -3632,6 +3632,10 @@ public class Game extends Activity implements SurfaceHolder.Callback,
         // only one that sharpens
         overlayMenuView.setShowSharpening(decoderRenderer != null
                 && "Vulkan".equals(decoderRenderer.getRendererName()));
+        // The Color tile only shows on the Vulkan renderer, which is the only
+        // one that grades
+        overlayMenuView.setShowColor(decoderRenderer != null
+                && "Vulkan".equals(decoderRenderer.getRendererName()));
 
         // Set up the overlay menu listener for select button hold detection
         controllerHandler.setOverlayMenuListener(new ControllerHandler.OverlayMenuListener() {
@@ -3710,6 +3714,11 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             @Override
             public void onShowSharpening() {
                 showSharpeningDialog();
+            }
+
+            @Override
+            public void onShowColor() {
+                showColorDialog();
             }
 
             @Override
@@ -3887,6 +3896,102 @@ public class Game extends Activity implements SurfaceHolder.Callback,
             public void onStopTrackingTouch(SeekBar seekBar) {
             }
         });
+
+        dialog.setOnDismissListener(d -> streamView.requestFocus());
+        dialog.show();
+    }
+
+    /**
+     * The Color sliders, from the in-stream menu. They sit over the stream, so the
+     * picture changes as they move, with no restart. The values are saved, so the
+     * next stream starts with them. All three at neutral leave the picture untouched.
+     */
+    private void showColorDialog() {
+        if (decoderRenderer == null || !decoderRenderer.isVulkanRenderer()) {
+            Toast.makeText(this, R.string.color_needs_vulkan, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        float density = getResources().getDisplayMetrics().density;
+        int pad = (int) (24 * density);
+
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(pad, pad, pad, pad);
+
+        // Contrast 50 to 150, saturation 0 to 200, gamma 50 to 200; all 100 neutral
+        final int[] values = {prefConfig.colorContrast, prefConfig.colorSaturation, prefConfig.colorGamma};
+
+        TextView contrastText = new TextView(this);
+        contrastText.setText(getString(R.string.color_dialog_contrast, values[0]));
+        contrastText.setGravity(Gravity.CENTER_HORIZONTAL);
+        layout.addView(contrastText);
+
+        SeekBar contrastSlider = new SeekBar(this);
+        contrastSlider.setMax(100);
+        contrastSlider.setProgress(values[0] - 50);
+        layout.addView(contrastSlider);
+
+        TextView saturationText = new TextView(this);
+        saturationText.setText(getString(R.string.color_dialog_saturation, values[1]));
+        saturationText.setGravity(Gravity.CENTER_HORIZONTAL);
+        layout.addView(saturationText);
+
+        SeekBar saturationSlider = new SeekBar(this);
+        saturationSlider.setMax(200);
+        saturationSlider.setProgress(values[1]);
+        layout.addView(saturationSlider);
+
+        TextView gammaText = new TextView(this);
+        gammaText.setText(getString(R.string.color_dialog_gamma, values[2] / 100.0f));
+        gammaText.setGravity(Gravity.CENTER_HORIZONTAL);
+        layout.addView(gammaText);
+
+        SeekBar gammaSlider = new SeekBar(this);
+        gammaSlider.setMax(150);
+        gammaSlider.setProgress(values[2] - 50);
+        layout.addView(gammaSlider);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.overlay_menu_color)
+                .setView(layout)
+                .setPositiveButton(android.R.string.ok, (d, which) -> streamView.requestFocus())
+                .create();
+
+        SeekBar.OnSeekBarChangeListener listener = new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (seekBar == contrastSlider) {
+                    values[0] = progress + 50;
+                    contrastText.setText(getString(R.string.color_dialog_contrast, values[0]));
+                }
+                else if (seekBar == saturationSlider) {
+                    values[1] = progress;
+                    saturationText.setText(getString(R.string.color_dialog_saturation, values[1]));
+                }
+                else {
+                    values[2] = progress + 50;
+                    gammaText.setText(getString(R.string.color_dialog_gamma, values[2] / 100.0f));
+                }
+                if (fromUser) {
+                    decoderRenderer.setColorGrading(values[0], values[1], values[2]);
+                    PreferenceConfiguration.setColorContrast(Game.this, values[0]);
+                    PreferenceConfiguration.setColorSaturation(Game.this, values[1]);
+                    PreferenceConfiguration.setColorGamma(Game.this, values[2]);
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+            }
+        };
+        contrastSlider.setOnSeekBarChangeListener(listener);
+        saturationSlider.setOnSeekBarChangeListener(listener);
+        gammaSlider.setOnSeekBarChangeListener(listener);
 
         dialog.setOnDismissListener(d -> streamView.requestFocus());
         dialog.show();

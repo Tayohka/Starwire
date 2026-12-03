@@ -17,9 +17,11 @@ steps and the checksums for each version.
 
 - **Physical keyboard support in streams:** a Starwire Physical Keyboard Service accessibility service forwards hardware keys to the PC while the stream window is focused, so keys like Win, Alt+Tab and Esc act on the PC instead of triggering Android shortcuts.
 
-- **Sharpening in streams:** a Sharpening slider in Settings under Video sharpens the streamed picture to counteract compression softness. It uses AMD FidelityFX RCAS, works in the Vulkan renderer only, and is off by default. Not yet tried in a stream.
+- **Sharpening in streams:** a Sharpening slider in Settings under Video sharpens the streamed picture to counteract compression softness. It uses AMD FidelityFX RCAS, works in the Vulkan renderer only, and is off by default. Tried in a stream: it visibly sharpens.
 
-- **A Sharpening tile in the stream menu:** it opens a slider over the stream, so the picture changes as it moves, with no restart. The value is saved, so the next stream starts with it. It only shows on the Vulkan renderer. Not yet tried in a stream.
+- **A Sharpening tile in the stream menu:** it opens a slider over the stream, so the picture changes as it moves, with no restart. The value is saved, so the next stream starts with it. It only shows on the Vulkan renderer. Tried in a stream: the tile shows and the slider works.
+
+- **Color controls in streams:** Contrast, Saturation and Gamma sliders in Settings under Video and a Color tile in the stream menu that adjusts them live, over the stream. All three are neutral by default, so the picture is unchanged until moved. Gamma above 1.00 opens up dark areas. Vulkan renderer only.
 
 ## [0.3.0] - 2026-11-16
 

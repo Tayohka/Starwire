@@ -133,6 +133,9 @@ public class PreferenceConfiguration {
     private static final String VIDEO_RENDERER_PREF_STRING = "video_renderer";
     private static final String SPATIAL_DITHERING_PREF_STRING = "spatial_dithering";
     private static final String SHARPENING_PREF_STRING = "seekbar_sharpening";
+    private static final String COLOR_CONTRAST_PREF_STRING = "seekbar_color_contrast";
+    private static final String COLOR_SATURATION_PREF_STRING = "seekbar_color_saturation";
+    private static final String COLOR_GAMMA_PREF_STRING = "seekbar_color_gamma";
     private static final String JITTER_BUFFER_PREF_STRING = "jitter_buffer";
     private static final String PYROWAVE_LATE_FRAMES_PREF_STRING = "pyrowave_late_frames";
     static final String CUSTOM_VULKAN_DRIVER_PREF_STRING = "checkbox_custom_vulkan_driver";
@@ -160,6 +163,9 @@ public class PreferenceConfiguration {
     private static final String DEFAULT_VIDEO_RENDERER = "auto";
     private static final String DEFAULT_SPATIAL_DITHERING = "off";
     private static final int DEFAULT_SHARPENING = 0;
+    private static final int DEFAULT_COLOR_CONTRAST = 100;
+    private static final int DEFAULT_COLOR_SATURATION = 100;
+    private static final int DEFAULT_COLOR_GAMMA = 100;
     private static final String DEFAULT_JITTER_BUFFER = "balanced";
     private static final String DEFAULT_PYROWAVE_LATE_FRAMES = "balanced";
     private static final boolean DEFAULT_CUSTOM_VULKAN_DRIVER = false;
@@ -252,6 +258,11 @@ public class PreferenceConfiguration {
     public SpatialDitheringOption spatialDithering;
     // Sharpening strength in percent, 0 to 100; 0 is off
     public int sharpening;
+    // Colour grading in percent, all 100 is neutral: contrast 50 to 150,
+    // saturation 0 to 200, gamma 50 to 200 (100 is 1.00)
+    public int colorContrast;
+    public int colorSaturation;
+    public int colorGamma;
     public int deadzonePercentage;
     public int oscOpacity;
     public boolean stretchVideo, enableSops, playHostAudio, disableWarnings;
@@ -612,6 +623,71 @@ public class PreferenceConfiguration {
         }
         if (percent > 100) {
             return 100;
+        }
+        return percent;
+    }
+
+    /** Colour grading factor for the Vulkan renderer, from the 0 to 200 setting. 100 is 1.0. */
+    public static float colorPercentToFactor(int percent) {
+        return Math.max(0.0f, Math.min(2.0f, percent / 100.0f));
+    }
+
+    /** Saves a Colour slider, in percent, for the next stream. */
+    public static void setColorContrast(Context context, int percent) {
+        int clamped = Math.max(50, Math.min(150, percent));
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putInt(COLOR_CONTRAST_PREF_STRING, clamped).apply();
+    }
+
+    /** Saves a Colour slider, in percent, for the next stream. */
+    public static void setColorSaturation(Context context, int percent) {
+        int clamped = Math.max(0, Math.min(200, percent));
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putInt(COLOR_SATURATION_PREF_STRING, clamped).apply();
+    }
+
+    /** Saves a Colour slider, in percent, for the next stream. */
+    public static void setColorGamma(Context context, int percent) {
+        int clamped = Math.max(50, Math.min(200, percent));
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putInt(COLOR_GAMMA_PREF_STRING, clamped).apply();
+    }
+
+    private static int getColorContrastValue(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+
+        int percent = prefs.getInt(COLOR_CONTRAST_PREF_STRING, DEFAULT_COLOR_CONTRAST);
+        if (percent < 50) {
+            return 50;
+        }
+        if (percent > 150) {
+            return 150;
+        }
+        return percent;
+    }
+
+    private static int getColorSaturationValue(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+
+        int percent = prefs.getInt(COLOR_SATURATION_PREF_STRING, DEFAULT_COLOR_SATURATION);
+        if (percent < 0) {
+            return 0;
+        }
+        if (percent > 200) {
+            return 200;
+        }
+        return percent;
+    }
+
+    private static int getColorGammaValue(Context context) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+
+        int percent = prefs.getInt(COLOR_GAMMA_PREF_STRING, DEFAULT_COLOR_GAMMA);
+        if (percent < 50) {
+            return 50;
+        }
+        if (percent > 200) {
+            return 200;
         }
         return percent;
     }
@@ -996,6 +1072,9 @@ public class PreferenceConfiguration {
         config.videoRenderer = getVideoRendererValue(context);
         config.spatialDithering = getSpatialDitheringValue(context);
         config.sharpening = getSharpeningValue(context);
+        config.colorContrast = getColorContrastValue(context);
+        config.colorSaturation = getColorSaturationValue(context);
+        config.colorGamma = getColorGammaValue(context);
         config.framePacing = getFramePacingValue(context);
         config.warpFactor = warpFactorFor(prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING));
         config.jitterBuffer = getJitterBufferValue(context);

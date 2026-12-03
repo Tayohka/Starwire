@@ -128,6 +128,16 @@ Java_com_limelight_binding_video_VulkanRendererBridge_nativeSetSharpenStrength(
     renderer->setSharpenStrength(strength);
 }
 
+extern "C" JNIEXPORT void JNICALL
+Java_com_limelight_binding_video_VulkanRendererBridge_nativeSetColorGrading(
+        JNIEnv*, jclass, jlong handle, jfloat contrast, jfloat saturation, jfloat gamma) {
+    VulkanRenderer* renderer = fromHandle(handle);
+    if (!renderer) {
+        return;
+    }
+    renderer->setColorGrading(contrast, saturation, gamma);
+}
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_limelight_binding_video_VulkanRendererBridge_nativeSubmitPyrowaveFrame(
         JNIEnv* env, jclass, jlong handle, jbyteArray data, jint length, jlong hostPtsUs, jlong lastPacketUs,

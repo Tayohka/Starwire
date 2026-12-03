@@ -35,6 +35,7 @@ namespace {
         float params[4];
         float params2[4];
         float params3[4];
+        float params4[4];
         float ycbcr[4];
     };
 
@@ -420,6 +421,9 @@ VulkanRenderer::VulkanRenderer(const NdkApi* ndk, const RendererConfig& config)
     : ndk_(ndk),
       config_(config),
       sharpenStrength_(config.sharpenStrength),
+      colorContrast_(config.colorContrast),
+      colorSaturation_(config.colorSaturation),
+      colorGamma_(config.colorGamma),
       pacer_(static_cast<PacingMode>(config.framePacing), config.streamFps,
              config.displayRefreshHz > 1.0f ? static_cast<int64_t>(1e9 / config.displayRefreshHz) : 16'666'667,
              static_cast<JitterBuffer>(config.jitterBuffer)) {
@@ -986,6 +990,22 @@ void VulkanRenderer::setSharpenStrength(float strength) {
         sharpenStrength_ = clamped;
     }
     ALOGI("Sharpening strength %.2f", static_cast<double>(clamped));
+}
+
+void VulkanRenderer::setColorGrading(float contrast, float saturation, float gamma) {
+    // Clamped, so a bad value from the menu can't push the picture past either end
+    float clampedContrast = std::clamp(contrast, 0.5f, 1.5f);
+    float clampedSaturation = std::clamp(saturation, 0.0f, 2.0f);
+    float clampedGamma = std::clamp(gamma, 0.5f, 2.0f);
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        colorContrast_ = clampedContrast;
+        colorSaturation_ = clampedSaturation;
+        colorGamma_ = clampedGamma;
+    }
+    ALOGI("Colour grading contrast %.2f saturation %.2f gamma %.2f",
+            static_cast<double>(clampedContrast), static_cast<double>(clampedSaturation),
+            static_cast<double>(clampedGamma));
 }
 
 std::string VulkanRenderer::rendererText() {
@@ -1585,6 +1605,14 @@ bool VulkanRenderer::renderFrame(const FramePtr& frame, uint64_t presentId, int6
     pc.params3[1] = 1.0f / bufferWidth;
     pc.params3[2] = 1.0f / bufferHeight;
     pc.params3[3] = 0.0f;
+    // Colour grading, read under the lock for the same reason as sharpening.
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        pc.params4[0] = colorContrast_;
+        pc.params4[1] = colorSaturation_;
+        pc.params4[2] = colorGamma_;
+        pc.params4[3] = 0.0f;
+    }
     if (planar) {
         // PyroWave is always full range, in the colorspace we asked for, or BT.2020 for HDR
         const int colorspace = hdrActive_ ? 2 : config_.colorspace;

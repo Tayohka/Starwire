@@ -402,6 +402,19 @@
     <string name="title_seekbar_sharpening">Sharpening</string>
     <string name="summary_seekbar_sharpening">Sharpens the streamed picture to counteract compression softness. Vulkan renderer only.</string>
     <string name="suffix_seekbar_sharpening">%</string>
+    <string name="title_seekbar_color_contrast">Color contrast</string>
+    <string name="summary_seekbar_color_contrast">Contrast of the streamed picture, 50 to 150 percent. 100 is unchanged. Vulkan renderer only.</string>
+    <string name="suffix_seekbar_color_contrast">%</string>
+    <string name="title_seekbar_color_saturation">Color saturation</string>
+    <string name="summary_seekbar_color_saturation">Saturation of the streamed picture, 0 to 200 percent. 100 is unchanged. Vulkan renderer only.</string>
+    <string name="suffix_seekbar_color_saturation">%</string>
+    <string name="title_seekbar_color_gamma">Color gamma</string>
+    <string name="summary_seekbar_color_gamma">Gamma of the streamed picture, 0.50 to 2.00. 1.00 is unchanged. Above 1.00 opens up dark areas. Vulkan renderer only.</string>
+    <string name="suffix_seekbar_color_gamma" />
+    <string name="color_dialog_contrast">Contrast (now %1$d%%)</string>
+    <string name="color_dialog_saturation">Saturation (now %1$d%%)</string>
+    <string name="color_dialog_gamma">Gamma (now %1$.2f)</string>
+    <string name="color_needs_vulkan">Color controls need the Vulkan renderer</string>
 
     <string name="title_frame_pacing">Video frame pacing</string>
     <string name="summary_frame_pacing">Specify how to balance video latency and smoothness</string>
@@ -466,6 +479,7 @@
     <string name="overlay_menu_quit_session">Quit Session</string>
     <string name="overlay_menu_brightness">Brightness</string>
     <string name="overlay_menu_sharpening">Sharpening</string>
+    <string name="overlay_menu_color">Color</string>
     <string name="sharpening_dialog_title">Sharpening (now %1$d%%)</string>
     <string name="sharpening_needs_vulkan">Sharpening needs the Vulkan renderer</string>
     <string name="overlay_menu_toggle_stats">Stats (RB)</string>
@@ -932,6 +946,7 @@
     <string name="impact_custom_vulkan_driver">Experimental and not yet tried with a real Turnip driver. A bad driver can close Starwire.</string>
     <string name="impact_spatial_dithering">Small GPU cost. No change to latency.</string>
     <string name="impact_sharpening">Small GPU cost. No change to latency.</string>
+    <string name="impact_color">Tiny GPU cost. No change to latency.</string>
     <string name="impact_hdr">Uses 10-bit video, which needs hardware HEVC or AV1 decoding. Slower devices may take longer per frame.</string>
     <string name="impact_perf_overlay">Very small. Lite mode draws less.</string>
 

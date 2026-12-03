@@ -65,6 +65,9 @@ public final class SettingsImpact {
         IMPACT.put("checkbox_custom_vulkan_driver", R.string.impact_custom_vulkan_driver);
         IMPACT.put("spatial_dithering", R.string.impact_spatial_dithering);
         IMPACT.put("seekbar_sharpening", R.string.impact_sharpening);
+        IMPACT.put("seekbar_color_contrast", R.string.impact_color);
+        IMPACT.put("seekbar_color_saturation", R.string.impact_color);
+        IMPACT.put("seekbar_color_gamma", R.string.impact_color);
         IMPACT.put("checkbox_enable_hdr", R.string.impact_hdr);
         IMPACT.put("checkbox_full_range", R.string.impact_none);
         IMPACT.put("checkbox_enable_perf_overlay", R.string.impact_perf_overlay);

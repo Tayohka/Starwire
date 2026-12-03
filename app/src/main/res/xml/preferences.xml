@@ -585,6 +585,33 @@
             android:summary="@string/summary_seekbar_sharpening"
             android:text="@string/suffix_seekbar_sharpening"
             android:title="@string/title_seekbar_sharpening" />
+        <com.limelight.preferences.SeekBarPreference
+            android:key="seekbar_color_contrast"
+            android:defaultValue="100"
+            seekbar:min="50"
+            android:max="150"
+            seekbar:step="5"
+            android:summary="@string/summary_seekbar_color_contrast"
+            android:text="@string/suffix_seekbar_color_contrast"
+            android:title="@string/title_seekbar_color_contrast" />
+        <com.limelight.preferences.SeekBarPreference
+            android:key="seekbar_color_saturation"
+            android:defaultValue="100"
+            seekbar:min="0"
+            android:max="200"
+            seekbar:step="5"
+            android:summary="@string/summary_seekbar_color_saturation"
+            android:text="@string/suffix_seekbar_color_saturation"
+            android:title="@string/title_seekbar_color_saturation" />
+        <com.limelight.preferences.SeekBarPreference
+            android:key="seekbar_color_gamma"
+            android:defaultValue="100"
+            seekbar:min="50"
+            android:max="200"
+            seekbar:step="5"
+            android:summary="@string/summary_seekbar_color_gamma"
+            android:text="@string/suffix_seekbar_color_gamma"
+            android:title="@string/title_seekbar_color_gamma" />
         <CheckBoxPreference
             android:key="checkbox_enable_hdr"
             android:title="@string/title_enable_hdr"

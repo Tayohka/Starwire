@@ -239,6 +239,17 @@ public class VulkanRendererBridge {
         }
     }
 
+    /**
+     * Changes the colour grading live. The next presented frame uses it; 1.0
+     * is neutral for contrast, saturation and gamma. No-op when the renderer
+     * is gone.
+     */
+    public void setColorGrading(float contrast, float saturation, float gamma) {
+        if (handle != 0) {
+            nativeSetColorGrading(handle, contrast, saturation, gamma);
+        }
+    }
+
     /** Frames presented since the last call */
     public int takePresentedFrames() {
         return handle != 0 ? nativeTakePresentedFrames(handle) : 0;
@@ -306,6 +317,7 @@ public class VulkanRendererBridge {
                                                   char hostProcessingLatency);
     private static native void nativeSetHdrMode(long handle, boolean enabled, byte[] hdrMetadata);
     private static native void nativeSetSharpenStrength(long handle, float strength);
+    private static native void nativeSetColorGrading(long handle, float contrast, float saturation, float gamma);
     private static native int nativeTakePresentedFrames(long handle);
     private static native long nativeTakeDecodedNs(long handle);
     private static native String nativeGetRendererText(long handle);

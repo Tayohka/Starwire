@@ -31,6 +31,9 @@ struct RendererConfig {
     int jitterBuffer = 1;      // PreferenceConfiguration.JITTER_BUFFER_*
     int ditherMode = 0;        // 0 = off, 1 = low, 2 = high
     float sharpenStrength = 0.0f;  // 0 to 1, from the Sharpening setting; 0 is off
+    float colorContrast = 1.0f;    // From the Color contrast setting; 1.0 is neutral
+    float colorSaturation = 1.0f;  // From the Color saturation setting; 1.0 is neutral
+    float colorGamma = 1.0f;       // From the Color gamma setting; 1.0 is neutral
     int colorspace = 1;        // MoonBridge.COLORSPACE_*
     bool fullRange = false;
     bool tenBit = false;       // The stream is 10-bit
@@ -113,6 +116,11 @@ public:
     // Changes the sharpening strength live, from the in-stream menu. The next
     // presented frame uses it; 0 is off. Safe to call from any thread.
     void setSharpenStrength(float strength);
+
+    // Changes the colour grading live, from the in-stream menu. The next
+    // presented frame uses it; 1.0 is neutral for all three. Safe to call from
+    // any thread.
+    void setColorGrading(float contrast, float saturation, float gamma);
 
     // Network timing of a frame, for pacer traces
     bool tracing();
@@ -376,6 +384,11 @@ private:
     // Live sharpening strength, under mutex_. Kept apart from config_, which
     // is const: the in-stream menu changes it after the renderer is built.
     float sharpenStrength_ = 0.0f;
+    // Live colour grading, under mutex_, for the same reason: contrast,
+    // saturation and gamma, all 1.0 neutral.
+    float colorContrast_ = 1.0f;
+    float colorSaturation_ = 1.0f;
+    float colorGamma_ = 1.0f;
     bool closing_ = false;
     FramePacer pacer_;
     PacerTrace trace_;

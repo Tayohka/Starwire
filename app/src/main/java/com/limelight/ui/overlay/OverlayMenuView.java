@@ -68,6 +68,9 @@ public class OverlayMenuView extends LinearLayout {
         // Optional: only Game opens the slider. The test listeners don't need it.
         default void onShowSharpening() {
         }
+        // Optional: only Game opens the sliders. The test listeners don't need it.
+        default void onShowColor() {
+        }
         void onCustomCommand(CustomCommand command);
         void onMenuClosed();
 
@@ -258,6 +261,7 @@ public class OverlayMenuView extends LinearLayout {
     private static final int ACTION_FIX_HOST_CURSOR = 22;
     private static final int ACTION_BRIGHTNESS = 23;
     private static final int ACTION_SHARPENING = 26;
+    private static final int ACTION_COLOR = 27;
     private static final int ACTION_USB_DEVICES = 24;
     private static final int ACTION_NONE = 25;
     private static final int ACTION_USB_BASE = 1000;
@@ -274,6 +278,9 @@ public class OverlayMenuView extends LinearLayout {
     // turns it on for a Vulkan stream, like Fix PC Cursor and USB devices: the
     // menu stays 21 tools in three full rows without it.
     private boolean showSharpening;
+    // Not on the Direct renderer, which has no colour grading. Off until Game
+    // turns it on for a Vulkan stream, for the same reason.
+    private boolean showColor;
 
     public OverlayMenuView(Context context) {
         super(context);
@@ -592,6 +599,11 @@ public class OverlayMenuView extends LinearLayout {
                 addTile(R.drawable.ic_overlay_contrast,
                     getContext().getString(R.string.overlay_menu_sharpening), ACTION_SHARPENING);
             }
+            // Colour, live: the sliders it opens change the picture as they move
+            if (showColor) {
+                addTile(R.drawable.ic_overlay_tune,
+                    getContext().getString(R.string.overlay_menu_color), ACTION_COLOR);
+            }
             if (usbDevicesShown) {
                 addTile(R.drawable.ic_overlay_usb,
                     getContext().getString(R.string.overlay_menu_usb_devices), ACTION_USB_DEVICES);
@@ -774,6 +786,10 @@ public class OverlayMenuView extends LinearLayout {
 
     public void setShowSharpening(boolean show) {
         this.showSharpening = show;
+    }
+
+    public void setShowColor(boolean show) {
+        this.showColor = show;
     }
 
     @Override
@@ -1109,6 +1125,11 @@ public class OverlayMenuView extends LinearLayout {
                 // Closed first, so the slider dialog shows the stream behind it
                 closeMenu();
                 actionListener.onShowSharpening();
+                return;
+            } else if (action == ACTION_COLOR) {
+                // Closed first, so the slider dialog shows the stream behind it
+                closeMenu();
+                actionListener.onShowColor();
                 return;
             } else if (action == ACTION_CLOSE) {
                 closeMenu();
